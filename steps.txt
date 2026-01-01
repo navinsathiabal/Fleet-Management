@@ -1,0 +1,23 @@
+npm run dev
+
+npm run seed 
+
+
+npm run create-orders 3
+
+
+fetch('http://localhost:5000/api/orders')
+  .then(r => r.json())
+  .then(orders => {
+    const order = orders.find(o => o.order_state === 'CREATED' || o.order_state === 'ACCEPTED');
+    if (!order) throw new Error('No orders found');
+    console.log(`Processing order ${order.order_id}`);
+    if (order.order_state === 'CREATED') {
+      return fetch(`http://localhost:5000/api/orders/${order.order_id}/accept`, {method: 'POST'})
+        .then(() => order.order_id);
+    }
+    return order.order_id;
+  })
+  .then(orderId => fetch(`http://localhost:5000/api/orders/${orderId}/mark-ready`, {method: 'POST'}))
+  .then(() => console.log(' Order processed!'))
+  .catch(error => console.error('', error.message));
